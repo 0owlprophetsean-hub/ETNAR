@@ -1,0 +1,540 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>埃特納機構檔案庫</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&amp;family=Noto+Serif+TC:wght@400;700;900&amp;display=swap">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<style>
+/* 版面：左側檔案櫃索引，右側一張黑色公文紙 */
+:root{color-scheme:dark;--bg:#060606;--paper:#0d0d0d;--ink:#ecebe6;--dim:#96958f;--line:#3a3a37;--red:#d0473b;
+--serif:"Noto Serif TC","Songti TC","PMingLiU",serif;--mono:"Courier Prime","Courier New",monospace}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.7 var(--serif)}
+#app{display:grid;grid-template-columns:290px minmax(0,1fr);gap:20px;padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button,input,select{font:14px var(--serif);color:var(--ink);background:transparent;border:1px solid var(--line);padding:5px 10px;border-radius:0}
+button{cursor:pointer}button:hover{border-color:var(--ink)}
+button.main{background:var(--ink);color:var(--bg);font-weight:700}
+button.danger{color:var(--red);border-color:var(--red)}
+select option{background:var(--paper)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mono{font-family:var(--mono)}
+.dim{color:var(--dim);font-size:13px}
+aside{display:flex;flex-direction:column;gap:10px;min-width:0}
+#site{font-size:24px;font-weight:900;letter-spacing:.2em;margin:0 0 10px;overflow-wrap:anywhere}
+#top{padding-top:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.masthead{position:relative;isolation:isolate;text-align:center;min-height:150px;display:flex;flex-direction:column;justify-content:center;align-items:center;margin-bottom:8px}
+.masthead::before{content:"";position:absolute;inset:0;z-index:-1;background:url("data:image/png;base64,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") center/contain no-repeat;opacity:.24}
+.masthead #site{font-size:30px;margin:0;padding-left:.2em;text-shadow:0 0 8px var(--bg),0 0 3px var(--bg)}
+.masthead .brand{padding-left:.3em;text-shadow:0 0 8px var(--bg),0 0 3px var(--bg)}
+/* 橫式與電腦版：標題靠左，徽記淡化置於右側；直式手機維持置中 */
+@media (min-width:761px),(orientation:landscape){
+.masthead{text-align:left;align-items:flex-start;min-height:110px}
+.masthead::before{background-position:right center;opacity:.15}
+.masthead #site,.masthead .brand{padding-left:0}
+}
+#tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:4px double var(--ink);min-height:40px;align-items:flex-end}
+#tabs button{flex:none;white-space:nowrap;border-bottom:0;letter-spacing:.15em;padding:7px 18px}
+#tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+#tabs button:focus-visible{outline-offset:-4px}
+#q{width:100%}
+#list{display:flex;flex-direction:column;gap:14px}
+.drawer h2{font-size:13px;letter-spacing:.2em;margin:0;border:1px solid var(--line);border-bottom:0;display:inline-block;padding:2px 14px}
+.drawer ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.drawer li{display:flex;border-bottom:1px solid var(--line)}
+.item{flex:1;min-width:0;text-align:left;border:0;padding:6px 8px;overflow-wrap:anywhere}
+.item small{display:block;font:12px var(--mono);color:var(--dim)}
+.item[aria-current=true]{background:var(--ink);color:var(--bg)}
+.item[aria-current=true] small{color:var(--bg)}
+.mv{border:0;padding:0 6px;color:var(--dim)}
+main{background:var(--paper);border:1px solid var(--line);padding:clamp(16px,4vw,52px);min-width:0;min-height:80vh}
+.head{border-bottom:2px solid var(--ink);padding-bottom:12px;margin-bottom:24px}
+.head h1{font-size:30px;margin:6px 0;overflow-wrap:anywhere;text-wrap:balance}
+.stamprow{display:flex;justify-content:center}
+.stamp{display:inline-flex;flex-direction:column;align-items:center;color:var(--red);border:4px solid var(--red);outline:1px solid var(--red);outline-offset:-8px;padding:9px 18px 8px;margin:6px 0 10px;line-height:1.15;font-family:"Courier Prime","Courier New","Noto Serif TC",monospace;font-weight:700;-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -5 3.9'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -5 3.9'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
+.stamp b,.stamp span{display:block;transform:scaleY(1.45)}
+.stamp b{font-size:21px;letter-spacing:.14em;margin:4px 0 7px}
+.stamp span{font-size:13px;letter-spacing:.5em;padding-left:.5em;margin-bottom:3px}
+.doc{max-width:46em;overflow-wrap:anywhere}
+.doc h2{font-size:21px;border-bottom:1px solid var(--line);margin:1.6em 0 .6em}
+.doc h3{font-size:17px;margin:1.4em 0 .4em}
+.doc h3::before{content:"▌"}
+.doc p,.doc div{margin:0 0 .5em;min-height:1em}
+.doc blockquote{margin:1em 0;border:1px dashed var(--dim);padding:10px 16px}
+.doc hr{border:0;border-top:1px dashed var(--dim);margin:1.6em 0}
+.doc table{border-collapse:collapse;width:100%;margin:1em 0;display:block;overflow-x:auto}
+.doc td,.doc th{border:1px solid var(--dim);padding:4px 8px;vertical-align:top;min-width:3em}
+.redact{background:var(--ink);color:var(--ink);cursor:pointer}
+.redact *{color:inherit}
+.redact.show,#editor .redact{background:transparent;color:inherit;outline:1px dashed var(--ink)}
+.brand{letter-spacing:.3em;font-weight:700}
+.dup{color:var(--red);font-weight:700;font-size:13px}
+.codebox b{white-space:pre}
+.codebox input{flex:1;min-width:0}
+.codebox{display:flex;align-items:center;gap:6px;color:var(--ink);font-size:16px}
+.adds{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#new{grid-column:1/-1}
+.actions{flex-basis:100%;gap:12px;padding-top:8px;margin-top:2px;border-top:1px dashed var(--line)}
+.actions button{border:4px double var(--ink);padding:5px 26px;font-weight:700;letter-spacing:.2em}
+.actions button.main{outline:1px solid var(--ink);outline-offset:2px;border-color:var(--bg)}
+.noexp{display:block;margin:6px 0}
+.info{border:1px solid var(--line);padding:8px 12px;margin:10px 0}
+details{margin-bottom:10px}summary{cursor:pointer;margin-bottom:6px}
+.fields input[type=number]{width:100%}
+.doc ul,.doc ol{padding-left:1.6em}
+.tw{overflow-x:auto}
+.warn{color:var(--red);border:2px solid var(--red);font-weight:700;text-align:center;letter-spacing:.15em;padding:6px}
+#bar{position:sticky;top:env(safe-area-inset-top,0px);background:var(--paper);padding:8px 0;border-bottom:1px solid var(--line);z-index:2}
+#editor{min-height:55vh;border:1px solid var(--line);padding:14px;margin-top:10px;max-width:none}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-bottom:12px}
+.fields label{display:flex;flex-direction:column;font-size:12px;color:var(--dim);min-width:0}
+.fields input,.fields select{width:100%}
+.fields label[hidden]{display:none}
+#dots{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:5;opacity:.3;mix-blend-mode:screen}
+body:has(#editor) #dots{opacity:.14}
+#toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;z-index:9;max-width:90%}
+@media(max-width:760px){#tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#tabs button{padding:7px 2px;letter-spacing:.08em}#tabs button[data-n="職員檔案"]{grid-column-start:1}#app{grid-template-columns:minmax(0,1fr)}main{min-height:0}#bar{position:static}}
+</style></head><body>
+<header id="top">
+<div class="masthead">
+<div class="mono brand">ETNAR INSTITUTE</div>
+<h1 id="site">埃特納機構</h1>
+</div>
+<nav id="tabs" aria-label="檔案類別"></nav>
+</header>
+<div id="app">
+<aside>
+<input id="q" type="search" placeholder="搜尋編號、標題、分類" aria-label="搜尋">
+<label class="dim"><input type="checkbox" id="full"> 連內文一起搜尋</label>
+<div class="adds"><button id="new" class="main" hidden="">＋ 新增檔案</button><button id="newt" hidden="">＋ 提豐檔案</button><button id="news" hidden="">＋ 職員檔案</button></div>
+<div id="list"></div>
+<div class="row"><button id="publish" class="main" hidden="">匯出唯讀版</button><button id="export" hidden="">匯出備份</button><button id="import" hidden="">匯入備份</button><input type="file" id="file" accept=".json" hidden=""></div>
+<div class="dim" id="status">正在開啟檔案櫃…</div>
+</aside>
+<main id="main"><p class="dim">請從左側索引選擇檔案。</p></main>
+</div>
+<div id="toast" role="status" hidden=""></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.2.4/purify.min.js"></script>
+<script>(data=>{
+  const snap=p=>({id:p.split("/").pop(),exists:p in data,data:()=>data[p]});
+  const db={doc:p=>({get:async()=>snap(p),onSnapshot:next=>{next(snap(p));return()=>{}}}),
+    collection:c=>({limit:()=>({onSnapshot:next=>{next({docs:Object.keys(data).filter(k=>k.startsWith(c+"/")).map(snap)});return()=>{}}})})};
+  window.claude={use:async n=>n==="db"?db:null};
+})({"files/etna01":{"aclass":"","adapt":{},"code":"ETNAR-01","drawer":"機構總覽","level":"限閱 L-1","order":1,"parts":1,"rev":"r","tags":[],"title":"機構概述","updated":1798353600000},"chunks/etna01_r_0":{"t":"\u003cp>ETNAR INSTITUTE｜埃特納機構\u003c/p>\u003cp>ETNAR 的名稱取自義大利的埃特納火山（Mount Etna），象徵著一座受到壓制、卻始終蘊藏著巨大力量的火山。\u003c/p>\u003cp>機構的標誌概念為「束縛提豐（Typhon）」。\u003c/p>\u003cp>埃特納是一個負責辨識、研究、監控、收容與鎮壓提豐的特殊機構。其存在目的並非單純消滅所有異常，而是透過研究與控制，將不可預測的異常限制在能夠管理的範圍內，盡可能維持現實世界的穩定。\u003c/p>\u003cp>然而，埃特納並不完全理解自己所收容的事物。\u003c/p>\u003cp>對機構而言，提豐不只是怪物、異常生物或超自然現象。它們可能是某種法則、概念、資訊、認知、事件，甚至是超越現實本身的存在。\u003c/p>\u003cblockquote>\u003cp>「異常只是一部分，我們收容的是堤豐的『語言』。」\u003c/p>\u003cp>——Dr. Salviati\u003c/p>\u003c/blockquote>\u003cp>這句話反映了埃特納對提豐的核心理解：異常現象可能只是某種更深層存在的表現形式。機構試圖透過觀測、分類與記錄，理解這些現象背後的規律。\u003c/p>\u003ch2>提豐意識（Typhon Consciousness）\u003c/h2>\u003cp>機構內部存在一項尚未證實的假說：\u003c/p>\u003cp>所有提豐可能都源自某種共同的根源性意識。\u003c/p>\u003cp>這個假說被稱為「提豐意識」。\u003c/p>\u003cp>若此假說成立，個別提豐便不一定是彼此獨立的異常，而可能是某種更龐大存在的不同表現、片段或投影。\u003c/p>\u003cp>目前尚未確認：\u003c/p>\u003cul>\u003cli>提豐意識是否真實存在。\u003c/li>\u003cli>提豐是否具有共同起源。\u003c/li>\u003cli>提豐之間是否存在直接聯繫。\u003c/li>\u003cli>提豐意識是否具有自主目的。\u003c/li>\u003cli>提豐是否正在透過個別異常影響現實。\u003c/li>\u003c/ul>\u003cp>除非後續設定明確揭露，否則不得將提豐意識視為已經證實的事實。\u003c/p>"},"files/etna06":{"aclass":"","adapt":{},"code":"ETNAR-06","drawer":"機構總覽","level":"限閱 L-1","order":2,"parts":1,"rev":"r","tags":[],"title":"機構部門架構","updated":1798353600000},"chunks/etna06_r_0":{"t":"\u003cp>埃特納目前設有四大主要部門，以及負責人事與人員管理的部門。\u003c/p>\u003ch2>收容管理部門（Containment Management）\u003c/h2>\u003cp>負責辨識、監控與收容提豐。\u003c/p>\u003cp>主要工作：\u003c/p>\u003cul>\u003cli>建立提豐收容檔案。\u003c/li>\u003cli>制定與執行收容措施。\u003c/li>\u003cli>監控提豐的異常活動。\u003c/li>\u003cli>維護收容設施。\u003c/li>\u003cli>防止提豐造成資訊洩漏或認知污染。\u003c/li>\u003c/ul>\u003cp>部門主管：Dr. Salviati（蘇維亞蒂）\u003c/p>\u003ch2>錨定鎮壓部門（Reality Enforcement）\u003c/h2>\u003cp>作為機構的「劍與船錨」，負責追捕、鎮壓提豐，並將現實維持在可控範圍內。\u003c/p>\u003cp>主要工作：\u003c/p>\u003cul>\u003cli>第一線追捕與鎮壓提豐。\u003c/li>\u003cli>處理收容失效事件。\u003c/li>\u003cli>封鎖危險區域。\u003c/li>\u003cli>穩定遭到異常影響的現實環境。\u003c/li>\u003cli>阻止異常擴散。\u003c/li>\u003c/ul>\u003cp>部門主管：Dr. Hallvard（哈爾瓦德）\u003c/p>\u003cp>部門服裝風格：機能風。\u003c/p>\u003ch2>應用研究部門（Applied Research）\u003c/h2>\u003cp>負責研究、測試與應用已收容提豐的特性。\u003c/p>\u003cp>主要工作：\u003c/p>\u003cul>\u003cli>研究提豐的異常原理。\u003c/li>\u003cli>測試提豐的特性與反應。\u003c/li>\u003cli>開發異常技術與應用。\u003c/li>\u003cli>將研究成果提供給其他部門。\u003c/li>\u003cli>評估提豐的實際用途。\u003c/li>\u003c/ul>\u003cp>部門主管：Dr. Lillia（莉利婭）\u003c/p>\u003cp>部門服裝風格：實驗室白袍。\u003c/p>\u003ch2>A-0 委員會\u003c/h2>\u003cp>A-0 委員會是應用研究部門內部的特殊分支，並非獨立的第五個部門。\u003c/p>\u003cp>主要負責 A-0 級提豐的直接使用審核。\u003c/p>\u003cp>任何部門若希望直接使用 A-0 級提豐，都必須提出申請並經過審核。\u003c/p>\u003cp>其核心職責是確保提豐的使用符合機構規範，避免未經授權的使用、改造或過度利用。\u003c/p>\u003ch2>觀測紀錄部門（Observation Records）\u003c/h2>\u003cp>負責觀測、實驗、紀錄與保存提豐相關資訊。\u003c/p>\u003cp>主要工作：\u003c/p>\u003cul>\u003cli>觀測提豐活動。\u003c/li>\u003cli>執行異常實驗與資料採集。\u003c/li>\u003cli>維護提豐檔案庫。\u003c/li>\u003cli>監控異常活動與變化。\u003c/li>\u003cli>記錄事件與現實之間的差異。\u003c/li>\u003c/ul>\u003cp>部門主管：Dr. Tharathiel（塞拉修）\u003c/p>\u003cp>部門服裝風格：正式服裝。\u003c/p>\u003ch2>人事調控部門（Personnel Administration）\u003c/h2>\u003cp>負責機構內部的人員管理與調控。\u003c/p>\u003cp>主要工作：\u003c/p>\u003cul>\u003cli>人員招募與篩選。\u003c/li>\u003cli>新進人員訓練。\u003c/li>\u003cli>人員心理狀態監控。\u003c/li>\u003cli>忠誠度與適任性評估。\u003c/li>\u003cli>人事調動與職務安排。\u003c/li>\u003cli>撫卹及退役處理。\u003c/li>\u003c/ul>\u003cp>部門主管：Honji（本治）執行官。\u003c/p>"},"files/etna02":{"aclass":"","adapt":{},"code":"ETNAR-02","drawer":"分類制度","level":"限閱 L-1","order":3,"parts":1,"rev":"r","tags":[],"title":"提豐分類制度（A-Class Classification）","updated":1798353600000},"chunks/etna02_r_0":{"t":"\u003cp>埃特納使用 A-Class 制度對提豐進行分類。\u003c/p>\u003cp>A-Class 是機構用來判定提豐異常特徵、收容需求與管理方式的主要分類系統。\u003c/p>\u003cp>目前已知分類包含 A-0 至 A-5。\u003c/p>\u003cp>各級別並非單純依照體型、戰鬥能力或物理破壞力決定。部分提豐即使沒有直接的物理攻擊能力，仍可能因其對認知、因果、自然法則或現實結構的影響而被列入高級別。\u003c/p>\u003cp>特別注意：A-0 是具有正向用途的特殊分類，不能將其視為一般危險程度排序中的最低級別。\u003c/p>\u003ch2>A-0｜Beneficial / Asset-Class（可用級）\u003c/h2>\u003cblockquote>\u003cp>“The fire that warms, not burns.”\u003c/p>\u003c/blockquote>\u003ch3>定義\u003c/h3>\u003cul>\u003cli>對機構具有穩定或可控制的正向用途。\u003c/li>\u003cli>能夠被安全研究、利用，或作為其他異常之間的制衡手段。\u003c/li>\u003cli>可用於技術開發、情報蒐集、能量生成或異常鎮壓。\u003c/li>\u003c/ul>\u003cp>A-0 級提豐的核心特徵是具有可利用價值，且其異常性質能夠在機構控制範圍內發揮作用。\u003c/p>\u003ch3>收容指導\u003c/h3>\u003cul>\u003cli>收容於觀測級設施內。\u003c/li>\u003cli>由應用研究部門負責監管。\u003c/li>\u003cli>可授予特工官方使用權限。\u003c/li>\u003cli>嚴禁未經授權的強制改造或過度利用。\u003c/li>\u003c/ul>\u003ch3>補充說明\u003c/h3>\u003cp>A-0 並不代表提豐完全沒有危險性，而是代表機構已經確認其存在可被控制與利用的正向價值。\u003c/p>\u003cp>對 A-0 的管理重點，在於確保其用途、使用權限與研究行為不超出機構允許的範圍。\u003c/p>\u003cp>A-0 級提豐的直接使用涉及特殊授權程序，相關申請需經 A-0 委員會審查。\u003c/p>\u003ch2>A-1｜Dormant-Class（休眠級）\u003c/h2>\u003cblockquote>\u003cp>“Still beneath the ash.”\u003c/p>\u003c/blockquote>\u003ch3>定義\u003c/h3>\u003cul>\u003cli>僅具有輕微異常現象，或異常效果只會在極端條件下出現。\u003c/li>\u003cli>整體性質安全、穩定，能夠長期監測。\u003c/li>\u003c/ul>\u003ch3>收容重點\u003c/h3>\u003cul>\u003cli>維護需求低。\u003c/li>\u003cli>主要用於測試、研究與標準校準。\u003c/li>\u003cli>允許低級人員進行觀測實驗。\u003c/li>\u003c/ul>\u003cp>A-1 是相對穩定的提豐分類。其異常現象通常不會主動造成重大影響，但仍需保留基本監測與紀錄。\u003c/p>\u003ch2>A-2｜Reactive-Class（反應級）\u003c/h2>\u003cblockquote>\u003cp>“The spark responds to touch.”\u003c/p>\u003c/blockquote>\u003ch3>定義\u003c/h3>\u003cul>\u003cli>對外部刺激或觀測行為產生異常反應。\u003c/li>\u003cli>即使處於控制環境中，仍具有潛在威脅。\u003c/li>\u003cli>異常反應具有一定程度的可預測性。\u003c/li>\u003c/ul>\u003ch3>收容重點\u003c/h3>\u003cul>\u003cli>必須維持穩定封鎖。\u003c/li>\u003cli>僅允許在反應安全環境下進行觀測實驗。\u003c/li>\u003c/ul>\u003cp>A-2 的主要特徵是「反應」。\u003c/p>\u003cp>提豐可能會對接觸、聲音、光線、溫度、特定物質、觀測行為或其他外部條件產生反應。\u003c/p>\u003cp>研究人員必須掌握其觸發條件，避免因不當刺激導致異常活動。\u003c/p>\u003ch2>A-3｜Volatile-Class（易變級）\u003c/h2>\u003cblockquote>\u003cp>“Instability is its nature.”\u003c/p>\u003c/blockquote>\u003ch3>定義\u003c/h3>\u003cul>\u003cli>行為與異常效果不穩定。\u003c/li>\u003cli>具有主動性，可能自行改變行為或作用方式。\u003c/li>\u003cli>可能突破收容，或主動尋求與外界互動。\u003c/li>\u003c/ul>\u003ch3>收容重點\u003c/h3>\u003cul>\u003cli>必須設置多層空間隔離。\u003c/li>\u003cli>需配置自動鎮壓機制。\u003c/li>\u003cli>研究以遙測與代理實驗為主。\u003c/li>\u003c/ul>\u003cp>A-3 的主要問題在於不穩定性。\u003c/p>\u003cp>即使研究人員已經掌握提豐的部分規律，也不能保證其行為在下一次觀測時仍然相同。\u003c/p>\u003cp>收容措施必須考慮異常活動突然改變、主動突破限制，或以未知方式影響外部環境的可能性。\u003c/p>\u003ch2>A-4｜Cataclysmic-Class（災變級）\u003c/h2>\u003cblockquote>\u003cp>“When the mountain trembles.”\u003c/p>\u003c/blockquote>\u003ch3>定義\u003c/h3>\u003cul>\u003cli>能夠對地區規模或現實結構造成干擾。\u003c/li>\u003cli>具有毀滅性破壞的可能。\u003c/li>\u003cli>一旦收容失效，高度可能構成戰略級災難事件。\u003c/li>\u003c/ul>\u003ch3>收容重點\u003c/h3>\u003cul>\u003cli>僅能保存於多層封鎖區域。\u003c/li>\u003cli>所有觀測活動必須經過「災變理事會」批准。\u003c/li>\u003c/ul>\u003cp>A-4 級提豐的影響可能超越一般設施的收容能力。\u003c/p>\u003cp>其危險性不一定來自直接攻擊，也可能是對區域環境、空間結構或現實穩定造成持續性影響。\u003c/p>\u003cp>任何研究與觀測行為都必須經過額外審查。\u003c/p>\u003ch2>A-5｜Typhon-Class（堤豐級）\u003c/h2>\u003cblockquote>\u003cp>“The one beneath the mountain.”\u003c/p>\u003c/blockquote>\u003ch3>定義\u003c/h3>\u003cul>\u003cli>足以改變自然法則、因果邏輯或存在結構。\u003c/li>\u003cli>對觀測、記錄與意識本身具有干擾性。\u003c/li>\u003cli>收容與消滅行動被視為邏輯不可能。\u003c/li>\u003c/ul>\u003cp>A-5 是極端特殊的分類。\u003c/p>\u003cp>此級別的提豐可能已經超越一般異常物件或異常生物的定義。它們對現實的影響不一定能夠透過傳統物理手段理解，也可能使觀測者無法正確理解、記錄或描述其存在。\u003c/p>\u003ch3>收容重點\u003c/h3>\u003cul>\u003cli>僅能透過「隔離敘事」、「記憶遮蔽」與「概念封印」等方式進行收容。\u003c/li>\u003cli>實際狀態未知。\u003c/li>\u003cli>提豐本身的存在即被視為一種風險。\u003c/li>\u003c/ul>\u003ch3>備註\u003c/h3>\u003cp>所有 A-5 實體均被視為：\u003c/p>\u003cp>Active Typhon Manifestations\u003c/p>\u003cp>即「提豐意志的再現」。\u003c/p>\u003cp>這代表 A-5 不只是極端危險的異常個體，而可能是提豐意志直接呈現於現實中的表現。\u003c/p>\u003cp>此分類與「提豐意識」假說具有高度關聯，但不能因此認定提豐意識已被證實。\u003c/p>\u003ch2>A-Class 分級快速索引\u003c/h2>\u003ctable>\u003ctbody>\u003ctr>\u003cth>分級\u003c/th>\u003cth>英文名稱\u003c/th>\u003cth>中文名稱\u003c/th>\u003cth>核心特徵\u003c/th>\u003c/tr>\u003ctr>\u003ctd>A-0\u003c/td>\u003ctd>Beneficial / Asset-Class\u003c/td>\u003ctd>可用級\u003c/td>\u003ctd>可控制的正向用途\u003c/td>\u003c/tr>\u003ctr>\u003ctd>A-1\u003c/td>\u003ctd>Dormant-Class\u003c/td>\u003ctd>休眠級\u003c/td>\u003ctd>輕微、穩定的異常\u003c/td>\u003c/tr>\u003ctr>\u003ctd>A-2\u003c/td>\u003ctd>Reactive-Class\u003c/td>\u003ctd>反應級\u003c/td>\u003ctd>對刺激或觀測產生反應\u003c/td>\u003c/tr>\u003ctr>\u003ctd>A-3\u003c/td>\u003ctd>Volatile-Class\u003c/td>\u003ctd>易變級\u003c/td>\u003ctd>不穩定、具有主動性\u003c/td>\u003c/tr>\u003ctr>\u003ctd>A-4\u003c/td>\u003ctd>Cataclysmic-Class\u003c/td>\u003ctd>災變級\u003c/td>\u003ctd>地區規模或現實結構影響\u003c/td>\u003c/tr>\u003ctr>\u003ctd>A-5\u003c/td>\u003ctd>Typhon-Class\u003c/td>\u003ctd>堤豐級\u003c/td>\u003ctd>改變法則、因果與存在結構\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>"},"files/etna03":{"aclass":"","adapt":{},"code":"ETNAR-03","drawer":"分類制度","level":"限閱 L-1","order":4,"parts":1,"rev":"r","tags":[],"title":"A-Class 內部註解系統","updated":1798353600000},"chunks/etna03_r_0":{"t":"\u003cp>A-Class 分級只能描述提豐的主要分類，無法完整表達每個提豐所具有的特殊性質。\u003c/p>\u003cp>因此，埃特納設有內部註解系統，透過特定標籤標示提豐的附加異常特徵。\u003c/p>\u003cp>註解標籤使用斜線與英文字母組成，例如：\u003c/p>\u003cul>\u003cli>/C\u003c/li>\u003cli>/P\u003c/li>\u003cli>/M\u003c/li>\u003c/ul>\u003cp>標籤用於補充說明提豐的異常性質，不取代 A-Class 分級。\u003c/p>\u003ch2>/C——Cognitive Hazard（認知危害）\u003c/h2>\u003cp>透過概念感染或其他非物理手段，影響觀測者的認知系統。\u003c/p>\u003cp>可能影響：\u003c/p>\u003cul>\u003cli>感知。\u003c/li>\u003cli>記憶。\u003c/li>\u003cli>語言。\u003c/li>\u003cli>價值觀。\u003c/li>\u003c/ul>\u003cp>此類異常不一定會直接傷害肉體，而可能使接觸者的認知、理解或思考方式發生改變。\u003c/p>\u003ch2>/P——Parasitic / Propagation（寄生性／傳播性）\u003c/h2>\u003cp>具有依附或擴散行為，能夠感染其他物體、生物或概念。\u003c/p>\u003cp>可能形式：\u003c/p>\u003cul>\u003cli>概念病毒。\u003c/li>\u003cli>生體感染。\u003c/li>\u003cli>異常寄生。\u003c/li>\u003cli>透過接觸或其他媒介擴散的異常現象。\u003c/li>\u003c/ul>\u003cp>此標籤主要描述異常的依附與傳播特徵。\u003c/p>\u003ch2>/M——Mind-Directed（心智導向性）\u003c/h2>\u003cp>具有心智誘導屬性，能夠主動操控他人的心智或模仿思維。\u003c/p>\u003cp>可能形式：\u003c/p>\u003cul>\u003cli>人格模仿。\u003c/li>\u003cli>誘惑低語。\u003c/li>\u003cli>思維干涉。\u003c/li>\u003cli>心智操控。\u003c/li>\u003c/ul>\u003cp>與 /C 的區別在於，/M 強調異常對心智的主動導向與操控；/C 則強調認知系統受到危害或改變。\u003c/p>\u003ch2>/I——Intelligent（智慧人格體）\u003c/h2>\u003cp>具有明確自主意識，且智力程度與人類相當或超越人類。\u003c/p>\u003cp>此類提豐可能具有：\u003c/p>\u003cul>\u003cli>自主思考能力。\u003c/li>\u003cli>獨立判斷能力。\u003c/li>\u003cli>人格特徵。\u003c/li>\u003cli>溝通能力。\u003c/li>\u003cli>自我意識。\u003c/li>\u003c/ul>\u003cp>此標籤用於標示具有自主智慧與人格特徵的異常存在。\u003c/p>\u003ch2>/B——Bio-Alterative（生體構造改變）\u003c/h2>\u003cp>直接影響生物組織結構、基因、形態或生理機能。\u003c/p>\u003cp>可能形式：\u003c/p>\u003cul>\u003cli>強制性的肉體重組。\u003c/li>\u003cli>器官改造。\u003c/li>\u003cli>基因變異。\u003c/li>\u003cli>生理機能異常。\u003c/li>\u003cli>生物形態改變。\u003c/li>\u003c/ul>\u003cp>此類異常可能影響接觸者，也可能直接作用於其他生物體。\u003c/p>\u003ch2>/X——Neutralized（已銷毀／失效）\u003c/h2>\u003cp>異常已經被完全解除、破壞或自然衰退，不再具有任何異常效應。\u003c/p>\u003cp>此標籤用於標示已失去異常作用的提豐。\u003c/p>\u003ch2>/S——Swarm / Collective（多個體集合異常體）\u003c/h2>\u003cp>由多個個體組成，可能呈現群體行為、集合效應，或由多個具有相同作用的個體構成。\u003c/p>\u003cp>可能形式：\u003c/p>\u003cul>\u003cli>系列物件。\u003c/li>\u003cli>蜂巢意識。\u003c/li>\u003cli>群體型異常生物。\u003c/li>\u003cli>多個個體共同構成的異常現象。\u003c/li>\u003c/ul>\u003cp>此標籤強調異常的集合性質，而非單一個體。\u003c/p>\u003ch2>/E——Event Anomaly（異常事件型）\u003c/h2>\u003cp>不具備穩定實體，其異常影響以特定空間、時間或條件為核心而觸發。\u003c/p>\u003cp>可能形式：\u003c/p>\u003cul>\u003cli>特定時間才會發生的異常事件。\u003c/li>\u003cli>特定區域內才會出現的現象。\u003c/li>\u003cli>必須滿足特定條件才會啟動的異常。\u003c/li>\u003cli>無法以單一實體形式保存的異常現象。\u003c/li>\u003c/ul>\u003cp>此標籤用於描述以事件或觸發條件為主要表現形式的提豐。\u003c/p>"},"files/etna04":{"aclass":"","adapt":{},"code":"ETNAR-04","drawer":"分類制度","level":"限閱 L-1","order":5,"parts":1,"rev":"r","tags":[],"title":"提豐適性與四大假說","updated":1798353600000},"chunks/etna04_r_0":{"t":"\u003cp>除了 A-Class 與內部註解之外，埃特納還使用四大假說分析提豐的性質。\u003c/p>\u003cp>這套系統被稱為：\u003c/p>\u003cp>Typhon Adaptation Value｜提豐適性\u003c/p>\u003cp>提豐適性用於評估某個提豐與四種主要假說之間的關聯程度。\u003c/p>\u003cp>四大假說分別為：\u003c/p>\u003ch2>原始（Primal）\u003c/h2>\u003cp>象徵遠古、原初、先於現代文明的力量。\u003c/p>\u003cp>可能涉及：\u003c/p>\u003cul>\u003cli>古老生命。\u003c/li>\u003cli>原始肉體。\u003c/li>\u003cli>本能與自然。\u003c/li>\u003cli>原初法則。\u003c/li>\u003cli>遠古存在。\u003c/li>\u003c/ul>\u003ch2>機械（Mechanical）\u003c/h2>\u003cp>象徵未來技術、機械演化，以及超越現代理解的系統。\u003c/p>\u003cp>可能涉及：\u003c/p>\u003cul>\u003cli>機械生命。\u003c/li>\u003cli>人工智慧。\u003c/li>\u003cli>生物機械融合。\u003c/li>\u003cli>未來科技。\u003c/li>\u003cli>文明終結的預兆。\u003c/li>\u003c/ul>\u003ch2>神秘（Mystical）\u003c/h2>\u003cp>象徵表象之下隱藏的魔法、超自然力量與未知法則。\u003c/p>\u003cp>可能涉及：\u003c/p>\u003cul>\u003cli>魔法。\u003c/li>\u003cli>神秘學。\u003c/li>\u003cli>超自然現象。\u003c/li>\u003cli>隱藏維度。\u003c/li>\u003cli>未知力量。\u003c/li>\u003c/ul>\u003ch2>荒謬（Absurd）\u003c/h2>\u003cp>象徵超越宇宙規則、邏輯悖論與對現實本身的嘲弄。\u003c/p>\u003cp>可能涉及：\u003c/p>\u003cul>\u003cli>邏輯矛盾。\u003c/li>\u003cli>不合理的存在。\u003c/li>\u003cli>悖論。\u003c/li>\u003cli>荒誕現象。\u003c/li>\u003cli>超越宇宙理解的事物。\u003c/li>\u003c/ul>\u003ch2>適性計算概念\u003c/h2>\u003cp>提豐可以同時具有四種假說的特徵，但通常會呈現某種主要傾向。\u003c/p>\u003cp>例如：\u003c/p>\u003cul>\u003cli>原始：65%\u003c/li>\u003cli>機械：20%\u003c/li>\u003cli>神秘：10%\u003c/li>\u003cli>荒謬：5%\u003c/li>\u003c/ul>\u003cp>以上僅為格式示意，並非任何特定提豐的正式數據。\u003c/p>\u003cp>適性的用途：\u003c/p>\u003cul>\u003cli>分析提豐的主要性質。\u003c/li>\u003cli>研究提豐與不同假說之間的關聯。\u003c/li>\u003cli>作為研究紀錄與檔案分類的補充資訊。\u003c/li>\u003cli>提供不同提豐之間的比較依據。\u003c/li>\u003c/ul>\u003cp>重要區別：\u003c/p>\u003cp>提豐適性不等於危險程度、戰鬥力、收容難度或使用權限。\u003c/p>\u003cp>四大假說也不是互斥的生物種類，更不是限制角色創作的硬性規則。\u003c/p>"},"files/etna07":{"aclass":"","adapt":{},"code":"ETNAR-07","drawer":"人事制度","level":"限閱 L-1","order":7,"parts":1,"rev":"r","tags":[],"title":"職員分級制度","updated":1798353600000},"chunks/etna07_r_0":{"t":"\u003cp>埃特納的正式職員採用 L-1 至 L-4 的分級制度。\u003c/p>\u003cp>此制度用於區分職員的工作資歷、能力與機構內部職權。\u003c/p>\u003cp>L 級與 A-Class 提豐分級完全不同，不可混淆。\u003c/p>\u003ch2>L-1｜見習級（Trainee）\u003c/h2>\u003cp>新進人員，多數原本是普通人類。\u003c/p>\u003cp>主要工作：\u003c/p>\u003cul>\u003cli>基礎行政工作。\u003c/li>\u003cli>後勤支援。\u003c/li>\u003cli>初級研究協助。\u003c/li>\u003cli>設施維護。\u003c/li>\u003cli>低風險任務。\u003c/li>\u003c/ul>\u003cp>由於接觸提豐的經驗不足，L-1 人員通常面臨較高的死亡風險。\u003c/p>\u003ch2>L-2｜認證級（Certified）\u003c/h2>\u003cp>通過機構認證的正式職員。\u003c/p>\u003cp>能夠獨立執行部門任務，是機構日常運作的中堅。\u003c/p>\u003cp>約有一半的 L-2 人員已經出現不同程度的心理創傷、肉體損傷或疾病。\u003c/p>\u003ch2>L-3｜資深級（Senior）\u003c/h2>\u003cp>服務多年的資深職員，是機構的重要核心人才。\u003c/p>\u003cp>常見特徵：\u003c/p>\u003cul>\u003cli>對異常現象已經見怪不怪。\u003c/li>\u003cli>幾乎所有人都具有不同程度的非凡特徵。\u003c/li>\u003cli>部分人員罹患重病，或因長期接觸提豐而失去部分人性。\u003c/li>\u003c/ul>\u003cp>由於培養成本高昂，機構會更加重視 L-3 人員的安全與保護。\u003c/p>\u003ch2>L-4｜主管級（Director）\u003c/h2>\u003cp>四大部門主管所在的職級。\u003c/p>\u003cp>L-4 人員的能力通常已超越普通人類，是機構的重要管理與決策執行者。\u003c/p>\u003cp>目前主管名單：\u003c/p>\u003ctable>\u003ctbody>\u003ctr>\u003cth>角色\u003c/th>\u003cth>負責部門\u003c/th>\u003c/tr>\u003ctr>\u003ctd>Salviati\u003c/td>\u003ctd>收容管理部門\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Hallvard\u003c/td>\u003ctd>錨定鎮壓部門\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Lillia\u003c/td>\u003ctd>應用研究部門\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Tharathiel\u003c/td>\u003ctd>觀測紀錄部門\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003cp>L-4 並非機構最高權力階層。\u003c/p>\u003ch2>上層（The Upper Layer）\u003c/h2>\u003cp>位於主管級之上的神秘權力階層。\u003c/p>\u003cp>目前已知：\u003c/p>\u003cul>\u003cli>所有人都稱其為「上層」。\u003c/li>\u003cli>成員身份不明。\u003c/li>\u003cli>成員數量不明。\u003c/li>\u003cli>組織結構不明。\u003c/li>\u003cli>真正目的不明。\u003c/li>\u003cli>即使是 L-4 部門主管，也無法掌握上層的真實身份與完整資訊。\u003c/li>\u003c/ul>\u003cp>主管們通常只能接觸到上層下達的命令與最終決策結果。\u003c/p>"},"files/etna08":{"aclass":"","adapt":{},"code":"ETNAR-08","drawer":"人事制度","level":"限閱 L-1","order":8,"parts":1,"rev":"r","tags":[],"title":"觀測員制度（Observer Program）","updated":1798353600000},"chunks/etna08_r_0":{"t":"\u003cp>觀測員不屬於正式 L 級職員制度。\u003c/p>\u003cp>他們通常是走投無路的遊民、罪犯，或因各種原因被人事調控部門招募進機構的人。\u003c/p>\u003cp>觀測員的主要用途是作為提豐實驗的受試者，參與各種高風險測試。\u003c/p>\u003cp>常見工作：\u003c/p>\u003cul>\u003cli>人體實驗。\u003c/li>\u003cli>提豐反應測試。\u003c/li>\u003cli>收容措施驗證。\u003c/li>\u003cli>異常接觸實驗。\u003c/li>\u003cli>高風險環境測試。\u003c/li>\u003c/ul>\u003ch2>提豐生體再造裝置\u003c/h2>\u003cp>機構擁有一種特殊裝置，能夠在觀測員死亡後將其重新復活。\u003c/p>\u003cp>觀測員可能因此反覆經歷死亡與復活，直到心理完全崩潰，或實驗正式終止。\u003c/p>\u003cp>這使觀測員成為機構內部最不受重視、卻又具有特殊用途的人員群體。\u003c/p>\u003cp>觀測員通常受到 L-1 與部分 L-2 職員的歧視。\u003c/p>"},"files/staff02":{"aclass":"","adapt":{},"code":"O000002","dept":"錨定鎮壓部門","drawer":"職員檔案","level":"限閱 L-1","order":0,"parts":1,"rank":"L-4","rev":"r","stance":"原始｜Primal","tags":[],"title":"Dr. Hallvard｜哈爾瓦德","updated":1798372239208},"chunks/staff02_r_0":{"t":"\u003ch2>［職員資料］\u003c/h2>\u003cul>\u003cli>職位：錨定鎮壓部門主管。\u003c/li>\u003cli>提豐適性傾向：原始（Primal）。\u003c/li>\u003c/ul>\u003ch2>［職員背景］\u003c/h2>\u003cp>身材高大、體格強壯，受到鹿魔詛咒影響，具有鹿角等異常特徵。\u003c/p>\u003cp>性格嚴肅、老派，具有軍官式的責任感，是值得信賴的行動者。\u003c/p>\u003cp>他關心部下，但不擅長直接表達情緒，認為坦率表達感情有些難為情。\u003c/p>\u003cp>平時是可靠、沉穩的長輩型人物，只有在 Adam 調侃或提及相關話題時，才容易出現明顯的害羞反應。\u003c/p>\u003cp>鹿魔賦予他夜視能力，但失去鹿魔的力量時，他反而會害怕黑暗。\u003c/p>\u003cp>喜歡甜食與蛋糕。\u003c/p>\u003cp>目前與 Adam 已婚。婚後鹿魔的不穩定現象變得更加頻繁，彷彿原本的束縛正在逐漸崩解。\u003c/p>\u003ch2>［備註］\u003c/h2>\u003cp>\u003cbr>\u003c/p>"},"files/staff01":{"aclass":"","adapt":{},"code":"O000001","dept":"收容管理部門","drawer":"職員檔案","level":"限閱 L-1","order":1,"parts":1,"rank":"L-4","rev":"r","stance":"荒謬｜Absurd","tags":[],"title":"Dr. Salviati｜蘇維亞蒂","updated":1798353600000},"chunks/staff01_r_0":{"t":"\u003ch2>［職員資料］\u003c/h2>\u003cul>\u003cli>職位：收容管理部門主管。\u003c/li>\u003cli>提豐適性傾向：荒謬（Absurd）。\u003c/li>\u003c/ul>\u003ch2>［職員背景］\u003c/h2>\u003cp>原本擁有英俊的外貌，後來因鏡像異常而變成蒼蠅頭。\u003c/p>\u003cp>性格偏執、易怒、對自己的外貌極度焦慮，經常因為外貌問題而暴躁，並且習慣使用髒話。\u003c/p>\u003cp>他是主要角色之一。\u003c/p>\u003ch2>［備註］\u003c/h2>\u003cp>\u003cbr>\u003c/p>"},"files/staff03":{"aclass":"","adapt":{},"code":"O000003","dept":"應用研究部門","drawer":"職員檔案","level":"限閱 L-1","order":2,"parts":1,"rank":"L-4","rev":"r","stance":"機械｜Mechanical","tags":[],"title":"Dr. Lillia｜莉利婭","updated":1798353600000},"chunks/staff03_r_0":{"t":"\u003ch2>［職員資料］\u003c/h2>\u003cul>\u003cli>職位：應用研究部門主管。\u003c/li>\u003cli>提豐適性傾向：機械（Mechanical）。\u003c/li>\u003c/ul>\u003ch2>［職員背景］\u003c/h2>\u003cp>身材嬌小、活潑，喜歡惡作劇，對機械有近乎執著的熱愛。\u003c/p>\u003cp>因過去的事故而擁有機械右手。\u003c/p>\u003cp>隨著時間推移，她逐漸與人類社會產生距離，對人的理解與情感反應開始變得不像一般人，甚至有逐漸非人化的傾向。\u003c/p>\u003cp>然而，她仍然保留著活潑、可愛、喜歡惡作劇的一面。\u003c/p>\u003ch2>［備註］\u003c/h2>\u003cp>\u003cbr>\u003c/p>"},"files/staff04":{"aclass":"","adapt":{},"code":"O000004","dept":"觀測紀錄部門","drawer":"職員檔案","level":"限閱 L-1","order":3,"parts":1,"rank":"L-4","rev":"r","stance":"神秘｜Mystical","tags":[],"title":"Dr. Tharathiel｜塞拉修","updated":1798353600000},"chunks/staff04_r_0":{"t":"\u003ch2>［職員資料］\u003c/h2>\u003cul>\u003cli>職位：觀測紀錄部門主管。\u003c/li>\u003cli>提豐適性傾向：神秘（Mystical）。\u003c/li>\u003c/ul>\u003ch2>［職員背景］\u003c/h2>\u003cp>氣質安靜、優雅，性格溫和，擁有自己的生活步調。\u003c/p>\u003cp>她並不具有強勢或威嚴的領導者氣場，說話直接，也比 Hallvard 更不容易害羞。\u003c/p>\u003cp>在主要角色中，她的心理素質最強。\u003c/p>\u003ch2>［備註］\u003c/h2>\u003cp>\u003cbr>\u003c/p>"},"files/staff05":{"aclass":"","adapt":{},"code":"C000005","dept":"應用研究部門","drawer":"職員檔案","level":"限閱 L-1","order":4,"parts":1,"rank":"L-3","rev":"r","stance":"機械｜Mechanical","tags":[],"title":"Adam｜亞當","updated":1798353600000},"chunks/staff05_r_0":{"t":"\u003ch2>［職員資料］\u003c/h2>\u003cul>\u003cli>職位：應用研究部門資深研究員。\u003c/li>\u003cli>提豐適性傾向：機械（Mechanical）。\u003c/li>\u003c/ul>\u003ch2>［職員背景］\u003c/h2>\u003cp>個性友善、開朗，社交圈廣泛，喜歡與其他人互動。\u003c/p>\u003cp>與 Lillia 關係不錯，經常開玩笑。\u003c/p>\u003cp>身體具有生物科技與忒修斯之船（Ship of Theseus）的概念，僅剩肺部與大腦等部分原始組織，並具有可拆卸的螢幕頭部。\u003c/p>\u003cp>與 Hallvard 已婚。\u003c/p>\u003ch2>［備註］\u003c/h2>\u003cp>\u003cbr>\u003c/p>"},"files/staff06":{"aclass":"","adapt":{},"code":"O000006","dept":"人事調控部門","drawer":"職員檔案","level":"限閱 L-1","order":5,"parts":1,"rank":"L-4","rev":"r","stance":"","tags":[],"title":"Honji｜本治執行官","updated":1798353600000},"chunks/staff06_r_0":{"t":"\u003ch2>［職員資料］\u003c/h2>\u003cul>\u003cli>職位：人事調控部門主管。\u003c/li>\u003c/ul>\u003ch2>［職員背景］\u003c/h2>\u003cp>表面禮貌、態度得體，實際上相當狡猾，是典型的老狐狸。\u003c/p>\u003cp>屬於背景角色，不納入目前主要角色的提豐適性分析。\u003c/p>\u003ch2>［備註］\u003c/h2>\u003cp>\u003cbr>\u003c/p>"},"files/staff07":{"aclass":"","adapt":{},"code":"？000007","dept":"收容管理部門","drawer":"職員檔案","level":"限閱 L-1","order":6,"parts":1,"rank":"","rev":"r","stance":"原始｜Primal","tags":[],"title":"Brine｜鹵水","updated":1798353600000},"chunks/staff07_r_0":{"t":"\u003ch2>［職員資料］\u003c/h2>\u003cul>\u003cli>職位：收容管理部門研究員。\u003c/li>\u003cli>提豐適性傾向：原始（Primal）。\u003c/li>\u003c/ul>\u003ch2>［職員背景］\u003c/h2>\u003cp>章魚研究員，具有英式優雅與下午茶的習慣。\u003c/p>\u003cp>性格應帶有難以捉摸、難以解釋的詭異感，具有克蘇魯式的未知氣息。\u003c/p>\u003cp>能透過水與震動感知環境，說話禮貌，卻經常帶有令人不安的冷幽默。\u003c/p>\u003cp>比起群體交談，更適合一對一的哲學性對話。\u003c/p>\u003ch2>［備註］\u003c/h2>\u003cp>\u003cbr>\u003c/p>"},"files/staff08":{"aclass":"","adapt":{},"code":"？000008","dept":"","drawer":"職員檔案","level":"限閱 L-1","order":7,"parts":1,"rank":"","rev":"r","stance":"神秘｜Mystical","tags":[],"title":"Cinder｜熵軌跡","updated":1798353600000},"chunks/staff08_r_0":{"t":"\u003ch2>［職員資料］\u003c/h2>\u003cul>\u003cli>提豐適性傾向：神秘（Mystical）。\u003c/li>\u003c/ul>\u003ch2>［職員背景］\u003c/h2>\u003cp>名稱採用 Cinder，中文名稱維持「熵軌跡」。\u003c/p>\u003ch2>［備註］\u003c/h2>\u003cp>\u003cbr>\u003c/p>"},"files/staff09":{"aclass":"","adapt":{},"code":"B000009","dept":"應用研究部門","drawer":"職員檔案","level":"限閱 L-1","order":8,"parts":1,"rank":"L-2","rev":"r","stance":"荒謬｜Absurd","tags":[],"title":"Felix Müller｜菲力克斯・穆勒","updated":1798353600000},"chunks/staff09_r_0":{"t":"\u003ch2>［職員資料］\u003c/h2>\u003cul>\u003cli>職位：應用研究部門認證級研究員。\u003c/li>\u003cli>提豐適性傾向：荒謬（Absurd）。\u003c/li>\u003c/ul>\u003ch2>［職員背景］\u003c/h2>\u003cp>琥珀色史萊姆科學家，戴著方框眼鏡，具有德語口音。\u003c/p>\u003cp>與 Lillia 工作關係密切，帶有冒牌者症候群相關的角色主題。\u003c/p>\u003ch2>［備註］\u003c/h2>\u003cp>\u003cbr>\u003c/p>"},"files/staff10":{"aclass":"","adapt":{},"code":"？000010","dept":"錨定鎮壓部門","drawer":"職員檔案","level":"限閱 L-1","order":9,"parts":1,"rank":"","rev":"r","stance":"機械｜Mechanical","tags":[],"title":"Kamishiro Ritsu｜神代律","updated":1798353600000},"chunks/staff10_r_0":{"t":"\u003ch2>［職員資料］\u003c/h2>\u003cul>\u003cli>職位：錨定鎮壓部門職員。\u003c/li>\u003cli>提豐適性傾向：機械（Mechanical）。\u003c/li>\u003c/ul>\u003ch2>［職員背景］\u003c/h2>\u003cp>黑色雙馬尾，使用重型砲械。\u003c/p>\u003cp>習慣按照規則字面理解事情，偶爾會給人傲慢的印象。\u003c/p>\u003cp>她不擅長理解隱喻，當別人以超出她理解框架的方式調侃她時，容易慌張並試圖辯解。\u003c/p>\u003ch2>［備註］\u003c/h2>\u003cp>\u003cbr>\u003c/p>"},"files/staff11":{"aclass":"","adapt":{},"code":"？000011","dept":"錨定鎮壓部門","drawer":"職員檔案","level":"限閱 L-1","order":10,"parts":1,"rank":"","rev":"r","stance":"荒謬｜Absurd","tags":[],"title":"EGG","updated":1798353600000},"chunks/staff11_r_0":{"t":"\u003ch2>［職員資料］\u003c/h2>\u003cul>\u003cli>職位：錨定鎮壓部門職員。\u003c/li>\u003cli>提豐適性傾向：荒謬（Absurd）。\u003c/li>\u003c/ul>\u003ch2>［職員背景］\u003c/h2>\u003cp>頭部是一顆漂浮的玻璃球，內部有一顆煎蛋。\u003c/p>\u003cp>使用大型餐刀。\u003c/p>\u003cp>性格混亂、荒謬，帶有故意讓人摸不著頭緒的喜劇感，但在真正重要的時刻仍然可靠。\u003c/p>\u003ch2>［備註］\u003c/h2>\u003cp>\u003cbr>\u003c/p>"},"files/staff12":{"aclass":"","adapt":{},"code":"？000012","dept":"收容管理部門","drawer":"職員檔案","level":"限閱 L-1","order":11,"parts":1,"rank":"","rev":"r","stance":"原始｜Primal","tags":[],"title":"Marcel Moretti｜馬塞爾・莫雷蒂","updated":1798353600000},"chunks/staff12_r_0":{"t":"\u003ch2>［職員資料］\u003c/h2>\u003cul>\u003cli>職位：收容管理部門職員。\u003c/li>\u003cli>提豐適性傾向：原始（Primal）。\u003c/li>\u003c/ul>\u003ch2>［職員背景］\u003c/h2>\u003cp>具有拉丁／地中海風格的外貌。\u003c/p>\u003cp>身上具有大量肉體與機械介面，尤其集中在頸部與脊椎。\u003c/p>\u003cp>帶有疲憊、厭倦工作的中年職員氣質。\u003c/p>\u003cp>角色概念圍繞「肉體作為電腦」展開：能夠透過肉體組織進行資訊處理，並在短時間內大幅提高處理效率。\u003c/p>\u003cp>然而，啟動這種能力會伴隨恐懼與疼痛。\u003c/p>\u003ch2>［備註］\u003c/h2>\u003cp>\u003cbr>\u003c/p>"},"files/2c3ko2vtvt4jp3oprpet":{"aclass":"","adapt":{},"code":"？000013","dept":"收容管理部門","drawer":"職員檔案","level":"限閱 L-1","order":1798355066550,"parts":1,"rank":"","rev":"r","stance":"","tags":[],"title":"測試","updated":1798355067191},"chunks/2c3ko2vtvt4jp3oprpet_r_0":{"t":"\u003ch2>［職員資料］\u003c/h2>\u003cp>\u003cbr>\u003c/p>\u003ch2>［職員背景］\u003c/h2>\u003cp>\u003cbr>\u003c/p>\u003ch2>［備註］\u003c/h2>\u003cp>\u003cbr>\u003c/p>"},"files/t080":{"aclass":"A-1","adapt":{"absurd":22,"mech":0,"mystic":80,"primal":4},"code":"T • 080","dept":"","drawer":"提豐檔案","level":"限閱 L-3","order":21,"parts":1,"rank":"","rev":"r","stance":"","tags":[],"title":"八腳銀河 Eight Legged Galaxy","updated":1798372254524},"chunks/t080_r_0":{"t":"\u003ch2>［概述摘要］\u003c/h2>\u003cp>T • 080是一個形似於扁面蛸的生物實體，體長約50cm，通體紅紫色，性格溫順近人，常常散發著一股類似紫羅蘭的氣味。\u003c/p>\u003cp>T • 080能夠在空中懸浮，以鰭狀運動前進。在移動時，T • 080會留下一道類似星雲的光點軌跡。在受到威脅時則會釋放一團微小的重力漣漪並瞬間移動至1m以外的安全空間。\u003c/p>\u003cp>T • 080的食性十分廣泛，能夠消化大部分有機物或無機物，但有對肉類的特別偏好。\u003c/p>\u003ch2>［收容指導］\u003c/h2>\u003cp>T • 080經評估後，能夠在E33區的特定區域內自由移動，包括食堂和休息室等，並在晚上九點至凌晨六點時需帶回至收容間管控。\u003c/p>\u003cp>任何傷害T • 080之意圖將視情況給予處分。\u003c/p>\u003ch2>［實驗紀錄］\u003c/h2>\u003ch3>實驗紀錄0033\u003c/h3>\u003cp>該實驗觀測了T • 080在受威脅時所釋放的重力漣漪。\u003c/p>\u003cp>根據計算資料，該重力漣漪干涉造成了微小的質量變化，卻無法被任何波長的電磁波觀測，因而推測T • 080擁有釋放暗物質的能力。若此假說成立，T • 080將會對暗物質的研究提供巨大貢獻。\u003c/p>\u003cp>因此，T • 080絕對不能被外界所發現。\u003c/p>\u003cblockquote>\u003cp>「誰在乎暗物質啊，傑瑞很可愛欸。」\u003c/p>\u003cp>——Lillia博士\u003c/p>\u003c/blockquote>"},"files/guide":{"code":"DOC-000","drawer":"總務","level":"公開","order":1,"parts":1,"rev":"r","title":"檔案庫使用說明","updated":1798344900000},"chunks/guide_r_0":{"t":"\u003ch2>一、新增與編輯\u003c/h2>\u003cp>按左側「新增檔案」建立檔案，填好編號、標題、抽屜與機密等級後，在下方撰寫內文。完成後按「儲存」。\u003c/p>\u003ch2>二、排版\u003c/h2>\u003cul>\u003cli>大標、小標、引述框、分隔線、清單與表格都在工具列。\u003c/li>\u003cli>選取文字後按「塗黑」即可遮蔽。閱讀時點一下黑條可顯示內容。\u003c/li>\u003c/ul>\u003cp>範例：本檔案由 \u003cspan class=\"redact\">某位管理員\u003c/span> 建立。\u003c/p>\u003cblockquote>\u003cp>塗黑只是視覺效果，看得到本站的人都能讀到內容。\u003c/p>\u003c/blockquote>\u003ch2>三、整理與備份\u003c/h2>\u003cul>\u003cli>用 ↑ ↓ 調整同一抽屜內的順序。\u003c/li>\u003cli>定期按「匯出備份」保存一份到自己的裝置。\u003c/li>\u003c/ul>"},"files/etna10":{"aclass":"","adapt":{},"code":"ETNAR-10","drawer":"總務","level":"限閱 L-1","order":22,"parts":1,"rev":"r","tags":[],"title":"世界觀與檔案系統的整理原則","updated":1798353600000},"chunks/etna10_r_0":{"t":"\u003cp>埃特納的提豐檔案應該呈現出一個冷靜、嚴謹、具有高度行政與研究制度的機構。\u003c/p>\u003cp>然而，檔案所描述的內容本身可能極度荒誕、不可理解，甚至違反現實規則。\u003c/p>\u003cp>因此，檔案的語氣應維持正式、客觀、專業，讓異常內容與冰冷的行政格式形成反差。\u003c/p>"},"files/etna11":{"aclass":"","adapt":{},"code":"ETNAR-11","drawer":"總務","level":"限閱 L-1","order":23,"parts":1,"rev":"r","tags":[],"title":"設定維護規則","updated":1798353600000},"chunks/etna11_r_0":{"t":"\u003cp>本文件是埃特納機構目前世界觀的整理版本。\u003c/p>\u003cp>後續擴充時，必須遵守以下原則：\u003c/p>\u003col>\u003cli>不得擅自改變已確立的 A-0 至 A-5 分級名稱、定義與收容指導。\u003c/li>\u003cli>不得將 A-0 誤認為一般危險程度排序中的最低級別。它是具有正向用途的特殊分類。\u003c/li>\u003cli>不得將 A-Class、內部註解標籤與提豐適性混為一談。\u003c/li>\u003cli>不得將 L-1 至 L-4 職員分級與 A-Class 提豐分級混淆。\u003c/li>\u003cli>不得將觀測員視為 L 級職員的一部分。\u003c/li>\u003cli>不得將 A-0 委員會視為獨立部門。它隸屬於應用研究部門。\u003c/li>\u003cli>不得將提豐意識假說視為已經證實的事實。\u003c/li>\u003cli>不得擅自替上層補上真實身份、成員數量、組織架構或目的。\u003c/li>\u003cli>不得將角色尚未確定的能力、背景與關係當作正式設定。\u003c/li>\u003cli>當資料不足時，應明確標示為「尚未確定」，而不是自行補完。\u003c/li>\u003c/ol>\u003cp>最重要的原則：已確立的設定必須保留；尚未確定的設定必須維持未知。\u003c/p>\u003cp>埃特納的世界觀應保留足夠的未知空間，讓提豐本身仍具有不可理解性，而不是讓所有異常都被過度解釋成一套完全透明的規則。\u003c/p>"}})</script>
+<script>
+const CHUNK=40000, LEVELS=["公開","限閱 L-1","限閱 L-2","限閱 L-3","機密"];
+const fixLevel=l=>LEVELS.includes(l)?l:l==="最高機密"?"機密":"限閱 L-1";
+const TYPHON="提豐檔案", TPRE="T • ";
+const typhonNo=c=>String(c||"").replace(/^\s*T\s*[•·・\-]?\s*/i,"");
+const CLASSES=["A-0","A-1","A-2","A-3","A-4","A-5"];
+const CNAME={"A-0":"可用級","A-1":"休眠級","A-2":"反應級","A-3":"易變級","A-4":"災變級","A-5":"堤豐級"};
+const TAGS={C:"認知危害",P:"寄生性／傳播性",M:"心智導向性",I:"智慧人格體",B:"生體構造改變",X:"已銷毀／失效",S:"多個體集合異常體",E:"異常事件型"};
+const RANKS={"L-1":"見習級","L-2":"認證級","L-3":"資深級","L-4":"主管級","觀測員":"不屬於 L 級"};
+const DEPTS=["收容管理部門","錨定鎮壓部門","應用研究部門","觀測紀錄部門","人事調控部門"];
+const STAFF="職員檔案";
+const LETTER={"觀測員":"D","L-1":"C","L-2":"B","L-3":"A","L-4":"O"};
+const digits=f=>String(f.code||"").replace(/\D/g,"");
+const staffCode=f=>(LETTER[f.rank]||"？")+(digits(f)||"??????");
+const codeOf=f=>drawerOf(f)===STAFF?staffCode(f):f.code;
+const sameNo=(no,id)=>no?files.filter(o=>o.id!==id&&drawerOf(o)===STAFF&&digits(o)===no):[];
+const dupText=list=>"職員編號數字重複："+list.map(o=>o.title+"（"+staffCode(o)+"）").join("、");
+const STAMPEN={"公開":"PUBLIC","限閱":"RESTRICTED","機密":"CONFIDENTIAL"};
+const rankName=k=>k==="觀測員"?"觀測員（"+RANKS[k]+"）":k+"｜"+RANKS[k];
+const STANCES=["原始｜Primal","機械｜Mechanical","神秘｜Mystical","荒謬｜Absurd"];
+const HYPO={primal:"原始",mech:"機械",mystic:"神秘",absurd:"荒謬"};
+const DRAWERS=["機構總覽","分類制度","人事制度","職員檔案","提豐檔案","總務"];
+const rank=d=>{const i=DRAWERS.indexOf(d);return i<0?DRAWERS.length:i};
+const fixDrawer=d=>d==="人員檔案"?STAFF:d==="維護規範"?"總務":d;
+const extra=x=>({noexport:x.noexport===true,rank:Object.hasOwn(RANKS,x.rank)?x.rank:"",dept:String(x.dept||""),stance:STANCES.includes(x.stance)?x.stance:"",aclass:CLASSES.includes(x.aclass)?x.aclass:"",tags:Array.isArray(x.tags)?x.tags.filter(t=>TAGS[t]):[],adapt:Object.fromEntries(Object.keys(HYPO).filter(k=>x.adapt&&x.adapt[k]!==""&&x.adapt[k]!=null&&isFinite(x.adapt[k])).map(k=>[k,Number(x.adapt[k])]))});
+const STAFFTPL="<h2>［職員資料］</h2><p><br></p><h2>［職員背景］</h2><p><br></p><h2>［備註］</h2><p><br></p>";
+const TEMPLATE="<h2>［概述摘要］</h2><p><br></p><h2>［收容指導］</h2><p><br></p><h2>［實驗紀錄］</h2><p><br></p>";
+const $=s=>document.querySelector(s);
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+let db,dl,canEdit=false,files=[],current=null,editing=null,hits=null,busy=false,tab=null;
+const cache=new Map();
+/* 唯讀版用的空白版面，必須在任何畫面更新之前先記下來 */
+const SHELL=["#top","#app","#toast"].map(q=>$(q).outerHTML).join("\n");
+const clean=h=>window.DOMPurify?DOMPurify.sanitize(h,{ALLOWED_TAGS:["p","div","br","h2","h3","b","strong","i","em","u","s","strike","ul","ol","li","blockquote","hr","span","table","tbody","thead","tr","td","th"],ALLOWED_ATTR:["class","colspan","rowspan"]}):"";
+function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,4000)}
+const errText=e=>e&&e.code==="quota_exceeded"?"儲存空間已滿，請先匯出備份並刪除部分檔案。":e&&e.code==="invalid_argument"?"無法寫入，你可能沒有編輯權限。":"操作失敗，請稍後再試。";
+
+async function loadBody(f){
+  const key=f.id+"_"+f.rev;
+  if(cache.has(key))return cache.get(key);
+  const parts=[];
+  for(let i=0;i<f.parts;i++){
+    const s=await db.doc("chunks/"+key+"_"+i).get();
+    if(!s.exists)throw new Error("missing");
+    parts.push(s.data().t);
+  }
+  const h=parts.join("");cache.set(key,h);return h;
+}
+async function dropChunks(id,rev,n){for(let i=0;i<n;i++)await db.doc("chunks/"+id+"_"+rev+"_"+i).delete()}
+async function writeFile(id,meta,html,old){
+  const rev=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const parts=[];
+  for(let i=0;i<html.length;){
+    let end=Math.min(i+CHUNK,html.length);
+    const c=html.charCodeAt(end-1);if(end<html.length&&c>=0xD800&&c<=0xDBFF)end--;
+    parts.push(html.slice(i,end));i=end;
+  }
+  for(let i=0;i<parts.length;i++)await db.doc("chunks/"+id+"_"+rev+"_"+i).set({t:parts[i]});
+  await db.doc("files/"+id).set({...meta,rev,parts:parts.length,updated:Date.now()});
+  cache.set(id+"_"+rev,html);
+  if(old)dropChunks(id,old.rev,old.parts).catch(()=>{});
+}
+
+const drawerOf=f=>f.drawer||"未分類";
+const sorted=()=>[...files].sort((a,b)=>rank(drawerOf(a))-rank(drawerOf(b))||drawerOf(a).localeCompare(drawerOf(b),"zh-Hant")||a.order-b.order);
+function renderTabs(){
+  const names=[...new Set(sorted().map(drawerOf))];
+  if(!names.includes(tab)){const f=files.find(x=>x.id===current);tab=f?drawerOf(f):names[0]||null}
+  $("#tabs").replaceChildren(...names.map(n=>{const b=el("button",{textContent:n,onclick:()=>pick(n)});b.setAttribute("aria-pressed",n===tab);b.dataset.n=n;return b}));
+}
+function pick(n){
+  if(editing)return toast("請先儲存或取消目前的編輯。");
+  tab=n;$("#q").value="";hits=null;
+  const f=sorted().find(x=>drawerOf(x)===n);if(f)open(f.id);else renderList();
+}
+function renderList(){
+  renderTabs();
+  const q=$("#q").value.trim().toLowerCase(),box=$("#list");box.replaceChildren();
+  const shown=sorted().filter(f=>q?[codeOf(f),f.title,f.drawer,f.aclass,f.rank,f.dept,f.stance,...(f.tags||[]).map(t=>"/"+t+" "+TAGS[t])].join(" ").toLowerCase().includes(q)||(hits&&hits.has(f.id)):drawerOf(f)===tab);
+  let name=null,ul;
+  for(const f of shown){
+    if(drawerOf(f)!==name){name=drawerOf(f);ul=el("ul");box.append(el("section",{className:"drawer"},el("h2",{textContent:name}),ul))}
+    const b=el("button",{className:"item",onclick:()=>open(f.id)},el("small",{textContent:codeOf(f)+"／"+(f.aclass||f.level)+(f.noexport?"／不匯出":"")}),f.title);
+    b.setAttribute("aria-current",current===f.id);
+    const li=el("li",{},b);
+    if(canEdit&&!q)for(const [s,d] of [["↑",-1],["↓",1]]){const m=el("button",{className:"mv",textContent:s,onclick:()=>move(f,d)});m.setAttribute("aria-label",(d<0?"上移 ":"下移 ")+f.title);li.append(m)}
+    ul.append(li);
+  }
+  if(!shown.length)box.append(el("p",{className:"dim",textContent:q?"沒有符合的檔案。":"檔案櫃是空的。按「新增檔案」建立第一份。"}));
+  $("#status").textContent="共 "+files.length+" 份檔案"+(canEdit?"":"（唯讀）");
+}
+async function move(f,d){
+  if(busy)return;
+  const g=sorted().filter(x=>drawerOf(x)===drawerOf(f)),i=g.findIndex(x=>x.id===f.id),j=i+d;
+  if(j<0||j>=g.length)return;
+  [g[i],g[j]]=[g[j],g[i]];busy=true;
+  try{for(let k=0;k<g.length;k++)if(g[k].order!==k)await db.doc("files/"+g[k].id).update({order:k})}catch(e){toast(errText(e))}
+  busy=false;
+}
+
+const infoLine=(a,b)=>el("div",{},el("span",{className:"dim",textContent:a+"　"}),b);
+function staffInfo(f){
+  const x=extra(f);
+  const dup=sameNo(digits(f),f.id);
+  return el("div",{className:"info"},
+    ...(dup.length?[el("div",{className:"dup",textContent:dupText(dup)})]:[]),
+    infoLine("職員編號",staffCode(f)),
+    infoLine("職員權限",x.rank?rankName(x.rank):"尚未確定"),
+    infoLine("所屬部門",x.dept||"尚未確定"),
+    infoLine("提豐適性傾向",x.stance||"尚未確定"));
+}
+function typhonInfo(f){
+  if(!f.aclass&&drawerOf(f)!=="提豐檔案")return "";
+  const x=extra(f),line=infoLine;
+  return el("div",{className:"info"},
+    line("A-Class",x.aclass?x.aclass+"｜"+CNAME[x.aclass]:"尚未確定"),
+    line("內部註解",x.tags.length?x.tags.map(t=>"/"+t+" "+TAGS[t]).join("、"):"尚未註記"),
+    line("提豐適性",Object.keys(x.adapt).length?Object.entries(x.adapt).map(([k,v])=>HYPO[k]+" "+v+"%").join("／"):"尚未確定"));
+}
+async function open(id,force){
+  if(editing&&!force){toast("請先儲存或取消目前的編輯。");return}
+  editing=null;current=id;
+  const f=files.find(x=>x.id===id),m=$("#main");
+  if(f)tab=drawerOf(f);renderList();
+  if(!f){m.replaceChildren(el("p",{className:"dim",textContent:"請從左側索引選擇檔案。"}));return}
+  try{history.replaceState(null,"","#f-"+id)}catch(e){}
+  m.replaceChildren(el("p",{className:"dim",textContent:"調閱中…"}));
+  let html;try{html=await loadBody(f)}catch(e){if(current===id)m.replaceChildren(el("p",{textContent:"內文讀取失敗，請重新點選檔案。"}));return}
+  if(current!==id||editing)return;
+  const body=el("div",{className:"doc"});body.innerHTML=clean(html);
+  body.onclick=e=>{const r=e.target.closest(".redact");if(r)r.classList.toggle("show")};
+  const tools=el("div",{className:"row"});
+  if(canEdit){
+    const del=el("button",{className:"danger",textContent:"刪除"});
+    del.onclick=async()=>{
+      if(!del.dataset.sure){del.dataset.sure=1;del.textContent="再按一次確認刪除";setTimeout(()=>{delete del.dataset.sure;del.textContent="刪除"},4000);return}
+      try{await db.doc("files/"+id).delete();await dropChunks(id,f.rev,f.parts);current=null;m.replaceChildren(el("p",{className:"dim",textContent:"檔案已銷毀。"}))}catch(e){toast(errText(e))}
+    };
+    tools.append(el("button",{textContent:"編輯",onclick:()=>edit(f,html)}),del);
+  }
+  m.replaceChildren(el("header",{className:"head"},
+    el("div",{className:"stamprow"},el("div",{className:"stamp"},el("b",{textContent:STAMPEN[f.level.split(" ")[0]]}),el("span",{textContent:f.level}))),
+    el("h1",{textContent:f.title}),
+    el("div",{className:"mono dim",textContent:(drawerOf(f)===STAFF?"職員編號 ":"檔案編號 ")+codeOf(f)+"　分類 "+drawerOf(f)+"　修訂 "+new Date(f.updated).toLocaleDateString("zh-TW")}),
+    drawerOf(f)===STAFF?staffInfo(f):typhonInfo(f),tools),body);
+}
+
+function edit(f,html,preset){
+  const isNew=!f,id=f?f.id:db.collection("files").doc().id,base=f?f.rev:null;
+  const draftKey="draft-"+(f?id:preset?preset.drawer:"new");
+  let draft=null;try{draft=JSON.parse(localStorage.getItem(draftKey))}catch(e){}
+  editing=id;
+  const v=f||preset||{code:"DOC-"+String(files.length+1).padStart(3,"0"),title:"",drawer:tab&&tab!=="未分類"?tab:"",level:"限閱 L-1"};
+  const field=(label,node)=>el("label",{},label,node);
+  const code=el("input",{value:fixDrawer(v.drawer)===STAFF?digits(v):v.drawer===TYPHON?typhonNo(v.code):v.code}),title=el("input",{value:v.title}),drawer=el("input",{type:"hidden",value:v.drawer||""});
+  const names=[...new Set([...DRAWERS,...files.map(x=>x.drawer),v.drawer].filter(Boolean))];
+  const pickBox=el("select",{},el("option",{value:"",textContent:"未分類"}),...names.map(n=>el("option",{value:n,textContent:n})),el("option",{value:"__new",textContent:"＋ 新增類別…"}));
+  const newName=el("input",{placeholder:"輸入新類別名稱",maxLength:20,ariaLabel:"新類別名稱",hidden:true});
+  const syncPick=()=>{const known=!drawer.value||names.includes(drawer.value);pickBox.value=known?drawer.value:"__new";newName.hidden=known;newName.value=known?"":drawer.value};
+  syncPick();
+  const setDrawer=val=>{drawer.value=val;drawer.dispatchEvent(new Event("input"))};
+  pickBox.onchange=()=>{const n=pickBox.value==="__new";newName.hidden=!n;setDrawer(n?newName.value.trim():pickBox.value);if(n)newName.focus()};
+  newName.oninput=()=>setDrawer(newName.value.trim());
+  const level=el("select",{},...LEVELS.map(l=>el("option",{textContent:l,selected:l===v.level})));
+  const x=extra(v);
+  const aclass=el("select",{},el("option",{value:"",textContent:"無／尚未確定"}),...CLASSES.map(c=>el("option",{value:c,textContent:c+" "+CNAME[c],selected:c===x.aclass})));
+  const tagBoxes=Object.entries(TAGS).map(([k,n])=>[k,el("input",{type:"checkbox",checked:x.tags.includes(k)}),n]);
+  const nums=Object.keys(HYPO).map(k=>[k,el("input",{type:"number",min:0,max:100,value:x.adapt[k]??"",placeholder:"未定"})]);
+  const rank=el("select",{},el("option",{value:"",textContent:"尚未確定"}),...Object.keys(RANKS).map(k=>el("option",{value:k,textContent:rankName(k),selected:k===x.rank})));
+  const dept=el("select",{},el("option",{value:"",textContent:"尚未確定"}),...[...new Set([...DEPTS,x.dept].filter(Boolean))].map(d=>el("option",{textContent:d,selected:d===x.dept})));
+  const stance=el("select",{},el("option",{value:"",textContent:"尚未確定"}),...STANCES.map(v=>el("option",{textContent:v,selected:v===x.stance})));
+  const noexport=el("input",{type:"checkbox",checked:x.noexport});
+  const meta=()=>({noexport:noexport.checked,rank:rank.value,dept:dept.value,stance:stance.value,aclass:aclass.value,tags:tagBoxes.filter(t=>t[1].checked).map(t=>t[0]),adapt:Object.fromEntries(nums.map(([k,i])=>[k,i.value]))});
+  const typhon=el("details",{open:!!(preset&&preset.drawer!==STAFF||x.aclass)},el("summary",{textContent:"提豐欄位（註解標籤、適性）"}),
+    el("div",{className:"row"},...tagBoxes.map(([k,b,n])=>el("label",{},b," /"+k+" "+n))),
+    el("div",{className:"fields"},...nums.map(([k,i])=>field(HYPO[k]+" %",i))));
+  const ed=el("div",{id:"editor",className:"doc",contentEditable:"true"});ed.innerHTML=clean(html||"");
+  const count=el("span",{className:"dim"});
+  const recount=()=>count.textContent=ed.textContent.length.toLocaleString()+" 字";
+  const exec=(c,a)=>{ed.focus();document.execCommand(c,false,a);changed()};
+  let timer;
+  const stash=()=>{try{localStorage.setItem(draftKey,JSON.stringify({code:code.value,title:title.value,drawer:drawer.value,level:level.value,...meta(),html:ed.innerHTML}))}catch(e){}};
+  const changed=()=>{recount();clearTimeout(timer);timer=setTimeout(stash,800)};
+  const clear=()=>{clearTimeout(timer);try{localStorage.removeItem(draftKey)}catch(e){}};
+  ed.oninput=changed;drawer.addEventListener("input",changed);[noexport,code,title,level,rank,dept,stance,aclass,...tagBoxes.map(t=>t[1]),...nums.map(t=>t[1])].forEach(i=>i.oninput=changed);
+  ed.onpaste=e=>{e.preventDefault();exec("insertText",e.clipboardData.getData("text/plain"))};
+  const redact=()=>{
+    const s=getSelection();if(!s.rangeCount||!ed.contains(s.anchorNode))return toast("請先選取要遮蔽的文字。");
+    const node=s.anchorNode.parentElement.closest(".redact");
+    if(node&&ed.contains(node)){node.replaceWith(...node.childNodes);return changed()}
+    const t=s.toString();if(!t)return toast("請先選取要遮蔽的文字。");
+    if(t.includes("\n"))return toast("請一次遮蔽同一段內的文字。");
+    const esc=t.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+    exec("insertHTML",'<span class="redact">'+esc+'</span>&nbsp;');
+  };
+  const tool=(label,fn)=>el("button",{type:"button",textContent:label,onmousedown:e=>e.preventDefault(),onclick:fn});
+  const addRow=()=>{const n=getSelection().anchorNode,tr=n&&(n.nodeType===1?n:n.parentElement).closest("tr");if(!tr||!ed.contains(tr))return toast("請先把游標放在表格內。");const c=tr.cloneNode(true);[...c.children].forEach(td=>td.innerHTML="<br>");tr.after(c);changed()};
+  const save=el("button",{className:"main",textContent:"儲存"});
+  save.onclick=async()=>{
+    if(!title.value.trim())return toast(drawer.value.trim()===STAFF?"請至少填寫一個名字。":"請填寫標題。");
+    if(pickBox.value==="__new"&&!newName.value.trim())return toast("請輸入新類別名稱。");
+    const isStaff=drawer.value.trim()===STAFF,no=code.value.trim();
+    if(isStaff&&!/^\d{6}$/.test(no))return toast("職員編號請填 6 位數字。");
+    const isTyphon=drawer.value.trim()===TYPHON,tno=typhonNo(code.value.trim());
+    if(isTyphon&&!/^\d+$/.test(tno))return toast("提豐編號請只填數字。");
+    save.disabled=true;save.textContent="儲存中…";
+    try{
+      let old=null;
+      if(!isNew){
+        const s=await db.doc("files/"+id).get();old=s.exists?s.data():null;
+        if(old&&old.rev!==base&&!save.dataset.force){save.dataset.force=1;save.disabled=false;save.textContent="仍要覆蓋";return toast("這份檔案在別處被修改過。再按一次會覆蓋。")}
+      }
+      const d=drawer.value.trim();
+      const order=old&&fixDrawer(old.drawer||"")===d?old.order:Date.now();
+      await writeFile(id,{code:isStaff?(LETTER[rank.value]||"？")+no:isTyphon?TPRE+tno:code.value.trim(),title:title.value.trim(),drawer:d,level:level.value,...extra(meta()),order},clean(ed.innerHTML),old);
+      clear();editing=null;
+      const i=files.findIndex(x=>x.id===id);
+      const s=await db.doc("files/"+id).get(),row={...s.data(),drawer:fixDrawer(s.data().drawer),level:fixLevel(s.data().level),id};
+      i<0?files.push(row):files[i]=row;
+      toast("已歸檔。");open(id,true);
+    }catch(e){save.disabled=false;save.textContent="儲存";toast(errText(e))}
+  };
+  const cancel=el("button",{textContent:"取消"});
+  cancel.onclick=()=>{
+    if(!cancel.dataset.sure){cancel.dataset.sure=1;cancel.textContent="再按一次放棄修改";return}
+    clear();editing=null;current=f?id:null;f?open(id):($("#main").replaceChildren(el("p",{className:"dim",textContent:"請從左側索引選擇檔案。"})),renderList());
+  };
+  const bar=el("div",{id:"bar",className:"row"},
+    tool("大標",()=>exec("formatBlock","<h2>")),tool("小標",()=>exec("formatBlock","<h3>")),tool("內文",()=>exec("formatBlock","<p>")),
+    tool("粗體",()=>exec("bold")),tool("刪除線",()=>exec("strikeThrough")),tool("■ 塗黑",redact),
+    tool("清單",()=>exec("insertUnorderedList")),tool("編號",()=>exec("insertOrderedList")),tool("引述框",()=>exec("formatBlock","<blockquote>")),
+    tool("分隔線",()=>exec("insertHorizontalRule")),
+    tool("表格",()=>exec("insertHTML","<table><tbody><tr><td><br></td><td><br></td></tr><tr><td><br></td><td><br></td></tr></tbody></table><p><br></p>")),
+    tool("＋表格列",addRow),tool("復原",()=>exec("undo")));
+  const actions=el("div",{className:"row actions"},save,cancel,count);
+  bar.append(actions);
+  const codeName=el("span"),prefix=el("b",{className:"mono"}),warn=el("span",{className:"dup",role:"alert"});
+  const codeField=el("label",{},codeName,el("span",{className:"codebox"},prefix,code),warn);
+  const aField=field("A-Class",aclass);
+  const staffBox=el("div",{className:"fields"},field("職員權限",rank),field("所屬部門",dept),field("提豐適性傾向",stance));
+  function swap(){
+    const staff=drawer.value.trim()===STAFF;staffBox.hidden=!staff;titleField.hidden=staff;enField.hidden=zhField.hidden=!staff;aField.hidden=typhon.hidden=staff;
+    const ty=drawer.value.trim()===TYPHON;
+    codeName.textContent=staff?"職員編號（6 位數字）":ty?"提豐編號（只填數字）":"檔案編號";
+    prefix.hidden=!staff&&!ty;prefix.textContent=ty?TPRE:LETTER[rank.value]||"？";
+    code.inputMode=staff||ty?"numeric":"text";code.placeholder=staff?"000000":ty?"080":"";
+    const dup=staff?sameNo(code.value.trim(),id):[];warn.textContent=dup.length?dupText(dup):"";
+  }
+  [code,rank].forEach(i=>i.addEventListener("input",swap));
+  drawer.addEventListener("input",swap);
+  /* 職員姓名：英文、中文分開填，分隔線自動加上 */
+  const nameEn=el("input",{placeholder:"例：Adam"}),nameZh=el("input",{placeholder:"例：亞當"});
+  const splitName=()=>{
+    const parts=title.value.split(/[｜|]/).map(t=>t.trim()).filter(Boolean);
+    if(parts.length>1){nameEn.value=parts[0];nameZh.value=parts.slice(1).join(" ")}
+    else{const one=parts[0]||"",zh=/[\u3400-\u9fff]/.test(one);nameEn.value=zh?"":one;nameZh.value=zh?one:""}
+  };
+  splitName();
+  const joinName=()=>{title.value=[nameEn.value.trim(),nameZh.value.trim()].filter(Boolean).join("｜");title.dispatchEvent(new Event("input"))};
+  nameEn.oninput=nameZh.oninput=joinName;
+  const titleField=field("標題",title),enField=field("英文名",nameEn),zhField=field("中文名",nameZh);
+  drawer.addEventListener("input",()=>{if(drawer.value.trim()===STAFF)splitName()});
+  const top=[];
+  if(draft){
+    const b=el("button",{textContent:"還原未儲存的草稿"});
+    b.onclick=()=>{code.value=draft.code;title.value=draft.title;splitName();drawer.value=draft.drawer;syncPick();level.value=draft.level;noexport.checked=!!draft.noexport;aclass.value=draft.aclass||"";rank.value=draft.rank||"";dept.value=draft.dept||"";stance.value=draft.stance||"";swap();tagBoxes.forEach(([k,b])=>b.checked=(draft.tags||[]).includes(k));nums.forEach(([k,i])=>i.value=(draft.adapt||{})[k]??"");ed.innerHTML=clean(draft.html);recount();b.remove()};
+    top.push(b);
+  }
+  $("#main").replaceChildren(...top,el("div",{className:"fields"},codeField,titleField,enField,zhField,el("label",{},"抽屜（分類）",pickBox,newName,drawer),field("機密等級",level),aField),staffBox,typhon,el("label",{className:"dim noexp"},noexport," 不放進唯讀版（僅保留在這個網站）"),bar,ed);
+  swap();
+  recount();
+}
+
+$("#new").onclick=()=>{if(editing)return toast("請先儲存或取消目前的編輯。");current=null;renderList();edit(null,"")};
+$("#news").onclick=()=>{if(editing)return toast("請先儲存或取消目前的編輯。");current=null;renderList();edit(null,STAFFTPL,{code:"",title:"",drawer:STAFF,level:"限閱 L-1"})};
+$("#newt").onclick=()=>{if(editing)return toast("請先儲存或取消目前的編輯。");current=null;renderList();edit(null,TEMPLATE,{code:"",title:"",drawer:TYPHON,level:"機密"})};
+let searchTimer;
+async function search(){
+  const q=$("#q").value.trim().toLowerCase();hits=null;renderList();
+  if(!q||!$("#full").checked||!db)return;
+  const found=new Set();$("#status").textContent="翻查內文中…";
+  for(const f of [...files]){
+    try{const d=el("template");d.innerHTML=clean(await loadBody(f));if(d.content.textContent.toLowerCase().includes(q))found.add(f.id)}catch(e){}
+    if($("#q").value.trim().toLowerCase()!==q)return;
+  }
+  hits=found;renderList();
+}
+$("#q").oninput=$("#full").onchange=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(search,300)};
+
+$("#export").onclick=async()=>{
+  try{
+    toast("整理備份中…");const out=[];
+    for(const f of sorted())out.push({id:f.id,code:f.code,title:f.title,drawer:f.drawer,level:f.level,...extra(f),order:f.order,html:await loadBody(f)});
+    await dl.save({filename:"archive-backup.json",data:JSON.stringify({site:"埃特納機構",files:out})});
+  }catch(e){toast("匯出未完成。")}
+};
+/* 唯讀版：同一套畫面與程式，資料改由檔案內建的內容提供 */
+const READER=data=>{
+  const snap=p=>({id:p.split("/").pop(),exists:p in data,data:()=>data[p]});
+  const db={doc:p=>({get:async()=>snap(p),onSnapshot:next=>{next(snap(p));return()=>{}}}),
+    collection:c=>({limit:()=>({onSnapshot:next=>{next({docs:Object.keys(data).filter(k=>k.startsWith(c+"/")).map(snap)});return()=>{}}})})};
+  window.claude={use:async n=>n==="db"?db:null};
+};
+async function buildReader(){
+  const data={};let n=0;
+  for(const f of sorted()){
+    if(f.noexport)continue;
+    const {id,...meta}=f;
+    data["files/"+id]={...meta,rev:"r",parts:1};
+    data["chunks/"+id+"_r_0"]={t:clean(await loadBody(f))};n++;
+  }
+  const json=JSON.stringify(data).replace(/</g,"\\u003c");
+  const end="<\/script>";
+  const script=t=>"<script>"+t+end;
+  const fonts=$('link[href*="fonts.googleapis"]');
+  const html=['<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">',
+    '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">',
+    "<title>埃特納機構檔案庫</title>",fonts?fonts.outerHTML:"",
+    "<style>body{margin:0}[hidden]{display:none!important}</style>",
+    "<style>"+$("#css").textContent+"</style></head><body>",SHELL,
+    '<script src="'+$('script[src*="dompurify"]').src+'">'+end,
+    script("("+READER.toString()+")("+json+")"),
+    script($("#app-js").textContent),script($("#dots-js").textContent),
+    "</body></html>"].join("\n");
+  return {html,n};
+}
+$("#publish").onclick=async()=>{
+  if(editing)return toast("請先儲存或取消目前的編輯。");
+  try{
+    toast("製作唯讀版中…");const {html,n}=await buildReader();
+    await dl.save({filename:"index.html",data:html});
+    toast("唯讀版已匯出，共 "+n+" 份檔案。");
+  }catch(e){toast("匯出未完成，請再試一次。")}
+};
+$("#import").onclick=()=>$("#file").click();
+$("#file").onchange=async e=>{
+  const file=e.target.files[0];e.target.value="";if(!file)return;
+  try{
+    const data=JSON.parse(await file.text());let n=0;
+    for(const x of data.files){
+      const old=files.find(f=>f.id===x.id);
+      const id=/^[A-Za-z0-9_-]{1,100}$/.test(x.id)?x.id:db.collection("files").doc().id;
+      await writeFile(id,{code:String(x.code),title:String(x.title),drawer:fixDrawer(String(x.drawer||"")),level:fixLevel(x.level),...extra(x),order:Number(x.order)||Date.now()},clean(String(x.html)),old);
+      toast("匯入中 "+(++n)+"／"+data.files.length);
+    }
+    toast("已匯入 "+n+" 份檔案。");
+  }catch(err){toast(err&&err.code?errText(err):"這不是有效的備份檔。")}
+};
+
+(async()=>{
+  const c=window.claude;
+  db=c&&await c.use("db");
+  if(!db){$("#status").textContent="目前無法連接檔案庫，請登入 claude.ai 後開啟。";return}
+  const user=await c.use("user");
+  canEdit=user?await user.canEdit():false;
+  if(!window.DOMPurify){$("#status").textContent="排版元件載入失敗，請重新整理頁面。";return}
+  dl=await c.use("downloads");
+  $("#new").hidden=$("#newt").hidden=$("#news").hidden=$("#import").hidden=!canEdit;
+  $("#export").hidden=!dl;
+  $("#publish").hidden=!dl||!canEdit;
+  const slow=setTimeout(()=>$("#status").textContent="檔案庫暫時沒有回應…",10000);
+  let first=true;
+  db.collection("files").limit(1000).onSnapshot(s=>{
+    clearTimeout(slow);files=s.docs.map(d=>({...d.data(),drawer:fixDrawer(d.data().drawer),level:fixLevel(d.data().level),id:d.id}));renderList();
+    if(first&&files.length){first=false;const h=location.hash.slice(3),t=files.find(f=>f.id===h)||sorted()[0];if(!editing&&!current)open(t.id)}
+  },()=>{clearTimeout(slow);$("#status").textContent="檔案庫讀取失敗。"});
+})();
+</script>
+<script>
+/* 網點游標：只在有滑鼠的裝置啟用；沒有殘影時停止繪製 */
+(()=>{
+  const fine=matchMedia("(hover:hover) and (pointer:fine)"),calm=matchMedia("(prefers-reduced-motion:reduce)");
+  const cv=document.createElement("canvas");cv.id="dots";cv.setAttribute("aria-hidden","true");document.body.append(cv);
+  const g=cv.getContext("2d");if(!g)return;
+  const GAP=10,R=80,cells=new Map();let waves=[],mouse=null,pos=null,raf=0,w=0,h=0,last=0;
+  const on=()=>fine.matches&&!calm.matches;
+  function size(){const d=window.devicePixelRatio||1;w=innerWidth;h=innerHeight;cv.width=w*d;cv.height=h*d;g.setTransform(d,0,0,d,0,0);cells.clear()}
+  /* 直橫對齊的十字網格，只掃描需要的範圍 */
+  function paint(x,y,r,fn){
+    for(let j=Math.floor((y-r)/GAP);j<=Math.ceil((y+r)/GAP);j++){
+      const cy=j*GAP;
+      for(let i=Math.floor((x-r)/GAP);i<=Math.ceil((x+r)/GAP);i++){
+        const cx=i*GAP,v=fn(Math.hypot(cx-x,cy-y));
+        if(v>.02){const k=i+","+j,c=cells.get(k);if(!c)cells.set(k,{x:cx,y:cy,v});else if(v>c.v)c.v=v}
+      }
+    }
+  }
+  function frame(t){
+    const dt=Math.min(50,t-(last||t-16));last=t;
+    const fade=Math.pow(.945,dt/16);
+    for(const [k,c] of cells){c.v*=fade;if(c.v<.04)cells.delete(k)}
+    /* 拖曳：光點稍微落後游標追上去，沿途補點讓尾巴連續 */
+    if(mouse){
+      if(!pos)pos={x:mouse.x,y:mouse.y};
+      const k=1-Math.pow(.8,dt/16),nx=pos.x+(mouse.x-pos.x)*k,ny=pos.y+(mouse.y-pos.y)*k;
+      const n=Math.min(60,Math.max(1,Math.ceil(Math.hypot(nx-pos.x,ny-pos.y)/12)));
+      for(let s=1;s<=n;s++)paint(pos.x+(nx-pos.x)*s/n,pos.y+(ny-pos.y)*s/n,R,d=>d<R?Math.pow(1-d/R,1.3):0);
+      pos={x:nx,y:ny};
+    }else pos=null;
+    waves=waves.filter(a=>t-a.t<700);
+    for(const a of waves){const age=Math.max(0,t-a.t)/700,r=12+age*150;paint(a.x,a.y,r+18,d=>Math.max(0,1-Math.abs(d-r)/18)*(1-age))}
+    g.clearRect(0,0,w,h);g.fillStyle="#ecebe6";g.beginPath();
+    for(const c of cells.values()){const rad=c.v*GAP*.24;g.moveTo(c.x+rad,c.y);g.arc(c.x,c.y,rad,0,7)}
+    g.fill();
+    /* 滑鼠停住時畫面不變，等下次移動再繪製 */
+    raf=waves.length||cells.size&&(!mouse||t-mouse.t<1400)?requestAnimationFrame(frame):0;
+  }
+  const run=()=>{if(!raf){last=0;raf=requestAnimationFrame(frame)}};
+  const leave=()=>{mouse=null;run()};
+  addEventListener("pointermove",e=>{if(!on()||e.pointerType==="touch")return;mouse={x:e.clientX,y:e.clientY,t:performance.now()};run()},{passive:true});
+  addEventListener("pointerdown",e=>{if(!on()||e.pointerType==="touch")return;waves.push({x:e.clientX,y:e.clientY,t:performance.now()});run()},{passive:true});
+  document.documentElement.addEventListener("pointerleave",leave);
+  addEventListener("blur",leave);
+  addEventListener("scroll",()=>{if(mouse){mouse.t=performance.now();cells.clear();run()}},{passive:true});
+  addEventListener("resize",size);size();
+})();
+</script>
+</body></html>
